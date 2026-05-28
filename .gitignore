@@ -1,0 +1,87 @@
+### ==============
+### OS files
+### ==============
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+### ==============
+### Editor / IDE
+### ==============
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+*.bak
+
+### ==============
+### Secrets / env
+### ==============
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+### ==============
+### Python / Django
+### ==============
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Test / typecheck caches
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Django generated / local-only
+*.log
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+### ==============
+### Node / React
+### ==============
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build outputs
+build/
+dist/
+out/
+.next/
+
+# Tooling caches
+.eslintcache
+.cache/
+.parcel-cache/
+
+### ==============
+### Misc
+### ==============
+*.tmp
+*.temp

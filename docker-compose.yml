@@ -1,0 +1,80 @@
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: chatboat_mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: chatboat_db
+      MYSQL_USER: chatboat_user
+      MYSQL_PASSWORD: chatboat_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3307:3306"  # Changed host port to 3307 to avoid conflict with existing mysql-1
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - chatboat_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Django Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: dockerfile
+    container_name: chatboat_django
+    restart: always
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DEBUG=1
+      - DATABASE_HOST=db
+      - DATABASE_PORT=3306
+      - DATABASE_NAME=chatboat_db
+      - DATABASE_USER=chatboat_user
+      - DATABASE_PASSWORD=chatboat_password
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - chatboat_network
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: dockerfile
+    container_name: chatboat_react
+    restart: always
+    command: sh -c "chmod +x /app/start.sh && /app/start.sh"
+    volumes:
+      - ./frontend:/app:cached  # cached consistency for better file watching on Docker Desktop Mac
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+      - CHOKIDAR_USES_POLLING=true  # Enable file watching in Docker on Mac
+      - WATCHPACK_POLLING=true      # Additional polling for webpack
+      - FAST_REFRESH=true           # Enable Fast Refresh (React hot reload)
+    stdin_open: true                 # Keep STDIN open for React dev server
+    tty: true                        # Allocate a pseudo-TTY
+    depends_on:
+      - backend
+    networks:
+      - chatboat_network
+
+volumes:
+  mysql_data:
+
+networks:
+  chatboat_network:
+    driver: bridge

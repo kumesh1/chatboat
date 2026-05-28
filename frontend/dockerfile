@@ -1,0 +1,28 @@
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Copy project files
+COPY . .
+
+# Copy and make scripts executable
+COPY start.sh /app/start.sh
+COPY watch.js /app/watch.js
+RUN chmod +x /app/start.sh /app/watch.js
+
+# Expose port
+EXPOSE 3000
+
+# Set environment variables for file watching
+ENV CHOKIDAR_USES_POLLING=true
+ENV WATCHPACK_POLLING=true
+ENV FAST_REFRESH=true
+
+# Use custom start script
+CMD ["/app/start.sh"]
